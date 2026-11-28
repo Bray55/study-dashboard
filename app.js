@@ -20,6 +20,12 @@ const elements = {
   toDoButton: document.getElementById("toDoBtn"),
   toDoSection: document.getElementById("toDoSection"),
   addTaskBtn: document.getElementById("addTaskBtn"),
+  quickNotesBtn: document.getElementById("quickNotesBtn"),
+  quickNotesSection: document.getElementById("quickNotesSection"),
+  addNoteBtn: document.getElementById("addNoteBtn"),
+  removeAllTaksBtn: document.getElementById("removeTasksBtn"),
+
+
 };
 
 let timerId = null;
@@ -81,24 +87,103 @@ function setupEventListeners() {
   elements.whiteNoiseButton.addEventListener("click", playWhiteNoise);
   elements.toDoButton.addEventListener("click", unhideToDoSection);
   elements.addTaskBtn.addEventListener("click", addToDoItem);
+  elements.quickNotesBtn.addEventListener("click", unhideQuickNotesSection);
+  elements.addNoteBtn.addEventListener("click", addQuickNote);
+  elements.removeAllTaksBtn.addEventListener("click", removeAllTasks);
   
 }
 //this function will show the To Do List section when the button is clicked
 function unhideToDoSection() {
   elements.toDoSection.style.display = "block";
 }
+
+//this stores the to do items in an array
+const toDoItems = [];
+
+
+
 //this function adds the listed to do item with a checkbox
 function addToDoItem(){
-  const listName = document.getElementById("taskInput").value;
-  const listedtask = document.createElement("li");
-  const taskList = document.getElementById("taskList");
-  taskList.appendChild(listedtask);
-  listedtask.textContent = listName;
-  const checkbox = document.createElement("input"); 
-  listedtask.appendChild(checkbox);
+  const taskInput = document.getElementById("taskInput");
+  const listName = taskInput.value.trim();
+   if(!listName) return;
+   taskInput.value ="";
+  toDoItems.push(listName);
+  storeToDoItems();
+  createToDoItems(listName);
+  
+  
+ 
 
+
+}
+
+
+
+
+function createToDoItems(listName){
+const taskList = document.getElementById("taskList");
+const  listedTask = document.createElement("li");
+listedTask.textContent = listName;
+taskList.appendChild(listedTask);
+const checkbox = document.createElement("input"); 
+  listedTask.appendChild(checkbox);
   
   checkbox.type = "checkbox";
+
+  const removeBtn = document.createElement("button");
+  listedTask.appendChild(removeBtn);
+  removeBtn.textContent = "remove button";
+  removeBtn.addEventListener("click", () =>{
+    removeOneTask(listedTask);
+  });
+
+}
+
+function storeToDoItems(){
+    localStorage.setItem("listName", JSON.stringify(toDoItems));
+  }
+
+
+
+
+function loadToDoItems(){
+  const loadedItems = localStorage.getItem("listName");
+
+if(!loadedItems) return;
+  
+const taskNames = JSON.parse(loadedItems);
+
+
+taskNames.forEach((taskName) =>{
+toDoItems.push(taskName);
+createToDoItems(taskName);
+});
+
+
+}
+
+
+
+
+function removeAllTasks(){
+  toDoItems.length = 0;
+  localStorage.clear();
+  location.reload();
+  
+}
+
+
+function removeOneTask(listedTask){
+  const taskList = document.getElementById("taskList");
+  const index = Array.from(taskList.children).indexOf(listedTask);
+
+  if(index === -1) return;
+
+  toDoItems.splice(index, 1);
+  storeToDoItems();
+  listedTask.remove();
+  
 }
 
 
@@ -108,4 +193,22 @@ function addToDoItem(){
 
 
 
+function unhideQuickNotesSection(){
+  elements.quickNotesSection.style.display = "block";
+}
+
+function addQuickNote(){
+  const notesText = document.getElementById("notesInput").value;
+  const listedNotes = document.createElement("li");
+  const noteList = document.getElementById("noteList");
+  noteList.appendChild(listedNotes);
+  listedNotes.textContent = notesText;
+
+}
+
+
+
+
+
 setupEventListeners();
+document.addEventListener("DOMContentLoaded", loadToDoItems);
