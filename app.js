@@ -197,12 +197,53 @@ function unhideQuickNotesSection(){
   elements.quickNotesSection.style.display = "block";
 }
 
+
+
+ const quickNotes =[];
 function addQuickNote(){
-  const notesText = document.getElementById("notesInput").value;
+ const notesText = document.getElementById("notesInput").value.trim();
   const listedNotes = document.createElement("li");
   const noteList = document.getElementById("noteList");
   noteList.appendChild(listedNotes);
   listedNotes.textContent = notesText;
+  quickNotes.push(notesText);
+
+
+
+ storeQuickNote();
+
+
+}
+
+
+
+
+function storeQuickNote(){
+  localStorage.setItem("listedNotes", JSON.stringify(quickNotes));
+}
+
+
+function loadQuickNote(){
+  const loadedNotes =  localStorage.getItem("listedNotes");
+
+  if(!loadedNotes)  return;
+
+  const parsedLoadedNotes = JSON.parse(loadedNotes);
+  const noteListElement = document.getElementById("noteList");
+  parsedLoadedNotes.forEach((noteText) => {
+const listedNote = document.createElement("li");
+
+
+listedNote.textContent = noteText;
+
+noteListElement.appendChild(listedNote);
+
+
+quickNotes.push(noteText);
+
+  });
+
+
 
 }
 
@@ -210,5 +251,9 @@ function addQuickNote(){
 
 
 
+
+
+
 setupEventListeners();
 document.addEventListener("DOMContentLoaded", loadToDoItems);
+document.addEventListener("DOMContentLoaded", loadQuickNote);
