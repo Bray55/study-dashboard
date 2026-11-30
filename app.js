@@ -23,8 +23,7 @@ const elements = {
   quickNotesBtn: document.getElementById("quickNotesBtn"),
   quickNotesSection: document.getElementById("quickNotesSection"),
   addNoteBtn: document.getElementById("addNoteBtn"),
-  removeAllTaksBtn: document.getElementById("removeTasksBtn"),
-
+  clearlocalStorageBtn: document.getElementById("clearLocalStorageBtn"),
 
 };
 
@@ -89,7 +88,8 @@ function setupEventListeners() {
   elements.addTaskBtn.addEventListener("click", addToDoItem);
   elements.quickNotesBtn.addEventListener("click", unhideQuickNotesSection);
   elements.addNoteBtn.addEventListener("click", addQuickNote);
-  elements.removeAllTaksBtn.addEventListener("click", removeAllTasks);
+  elements.clearlocalStorageBtn.addEventListener("click", clearLocalStorage);
+  
   
 }
 //this function will show the To Do List section when the button is clicked
@@ -102,7 +102,7 @@ const toDoItems = [];
 
 
 
-//this function adds the listed to do item with a checkbox
+//this function adds the to do items to the array and calls the createToDoItem function
 function addToDoItem(){
   const taskInput = document.getElementById("taskInput");
   const listName = taskInput.value.trim();
@@ -119,7 +119,7 @@ function addToDoItem(){
 }
 
 
-
+//this function creates the list element for each to do item.
 
 function createToDoItems(listName){
 const taskList = document.getElementById("taskList");
@@ -139,14 +139,15 @@ const checkbox = document.createElement("input");
   });
 
 }
-
+//this function stores the strings for the to do items in a JSON
 function storeToDoItems(){
     localStorage.setItem("listName", JSON.stringify(toDoItems));
   }
 
 
-
-
+/*this function will check if not loaded items then parse the items in the JSON
+* and finally push the items back into the array and call the createToDoItems function
+*/
 function loadToDoItems(){
   const loadedItems = localStorage.getItem("listName");
 
@@ -164,10 +165,11 @@ createToDoItems(taskName);
 }
 
 
+//this function will remove ALL items from the to do items and quick notes array and clear the JSON and refresh
 
-
-function removeAllTasks(){
+function clearLocalStorage(){
   toDoItems.length = 0;
+  quickNotes.length =0;
   localStorage.clear();
   location.reload();
   
@@ -200,6 +202,7 @@ function unhideQuickNotesSection(){
 
 
  const quickNotes =[];
+
 function addQuickNote(){
  const notesText = document.getElementById("notesInput").value.trim();
   const listedNotes = document.createElement("li");
@@ -207,6 +210,9 @@ function addQuickNote(){
   noteList.appendChild(listedNotes);
   listedNotes.textContent = notesText;
   quickNotes.push(notesText);
+  
+  
+
 
 
 
@@ -214,6 +220,9 @@ function addQuickNote(){
 
 
 }
+
+
+
 
 
 
@@ -246,6 +255,9 @@ quickNotes.push(noteText);
 
 
 }
+
+
+
 
 
 
