@@ -24,5 +24,5 @@ Built with
 
 
 Running locally
-- clone this repository with '''bash git clone []
+- clone this repository with '''bash git clone https://github.com/Bray55/study-dashboard.git '''
 - open index.html in any web broswer.
