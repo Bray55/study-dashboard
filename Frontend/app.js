@@ -23,7 +23,7 @@ const elements = {
   quickNotesBtn: document.getElementById("quickNotesBtn"),
   quickNotesSection: document.getElementById("quickNotesSection"),
   addNoteBtn: document.getElementById("addNoteBtn"),
-  clearlocalStorageBtn: document.getElementById("clearLocalStorageBtn"),
+  
 
 };
 
@@ -131,62 +131,16 @@ const checkbox = document.createElement("input");
   
   checkbox.type = "checkbox";
 
-  const removeBtn = document.createElement("button");
-  listedTask.appendChild(removeBtn);
-  removeBtn.textContent = "remove button";
-  removeBtn.addEventListener("click", () =>{
-    removeOneTask(listedTask);
-  });
-
-}
-//this function stores the strings for the to do items in a JSON
-function storeToDoItems(){
-    localStorage.setItem("listName", JSON.stringify(toDoItems));
+ 
   }
 
 
-/*this function will check if not loaded items then parse the items in the JSON
-* and finally push the items back into the array and call the createToDoItems function
-*/
-function loadToDoItems(){
-  const loadedItems = localStorage.getItem("listName");
-
-if(!loadedItems) return;
-  
-const taskNames = JSON.parse(loadedItems);
 
 
-taskNames.forEach((taskName) =>{
-toDoItems.push(taskName);
-createToDoItems(taskName);
-});
 
 
-}
 
 
-//this function will remove ALL items from the to do items and quick notes array and clear the JSON and refresh
-
-function clearLocalStorage(){
-  toDoItems.length = 0;
-  quickNotes.length =0;
-  localStorage.clear();
-  location.reload();
-  
-}
-
-
-function removeOneTask(listedTask){
-  const taskList = document.getElementById("taskList");
-  const index = Array.from(taskList.children).indexOf(listedTask);
-
-  if(index === -1) return;
-
-  toDoItems.splice(index, 1);
-  storeToDoItems();
-  listedTask.remove();
-  
-}
 
 
 
@@ -216,45 +170,18 @@ function addQuickNote(){
 
 
 
- storeQuickNote();
-
-
-}
-
-
-
-
-
-
-
-function storeQuickNote(){
-  localStorage.setItem("listedNotes", JSON.stringify(quickNotes));
-}
-
-
-function loadQuickNote(){
-  const loadedNotes =  localStorage.getItem("listedNotes");
-
-  if(!loadedNotes)  return;
-
-  const parsedLoadedNotes = JSON.parse(loadedNotes);
-  const noteListElement = document.getElementById("noteList");
-  parsedLoadedNotes.forEach((noteText) => {
-const listedNote = document.createElement("li");
-
-
-listedNote.textContent = noteText;
-
-noteListElement.appendChild(listedNote);
-
-
-quickNotes.push(noteText);
-
-  });
 
 
 
 }
+
+
+
+
+
+
+
+
 
 
 
@@ -267,5 +194,4 @@ quickNotes.push(noteText);
 
 
 setupEventListeners();
-document.addEventListener("DOMContentLoaded", loadToDoItems);
-document.addEventListener("DOMContentLoaded", loadQuickNote);
+
