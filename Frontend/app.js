@@ -1,6 +1,9 @@
 const ALARM_URL =
   "https://actions.google.com/sounds/v1/alarms/beep_short.ogg";
 
+  //global timer variables
+   const alarm = new Audio(ALARM_URL);
+   var timeRemaining = null;
 
 //this will get the elements created in index.html and elements created later in this program
 
@@ -23,11 +26,12 @@ const elements = {
   quickNotesBtn: document.getElementById("quickNotesBtn"),
   quickNotesSection: document.getElementById("quickNotesSection"),
   addNoteBtn: document.getElementById("addNoteBtn"),
-  
+  pauseTimerBtn: document.getElementById("pauseTimerBtn"),
+  resumeTimerBtn: document.getElementById("resumeTimerBtn"),
 
 };
 
-let timerId = null;
+var timerId = null;
 //this function will show the timer when the button is clicked
 function showTimer() {
   elements.timerSection.style.display = "block";
@@ -44,15 +48,24 @@ function startTimer() {
   if (timerId !== null) {
     clearInterval(timerId);
   }
+   timeRemaining = minutes * 60 * 1000;
+   runTimer();
+  
+  
+}
 
-  let timeRemaining = minutes * 60 * 1000;
-  const alarm = new Audio(ALARM_URL);
+//this function runs the timer
 
+function runTimer(){
   elements.timerDisplay.textContent = timeRemaining / 1000;
 
   timerId = setInterval(() => {
     timeRemaining -= 1000;
-    elements.timerDisplay.textContent = Math.max(0, timeRemaining / 1000);
+    var secondsRemaining = Math.floor(timeRemaining / 1000) % 60;
+    var minutesRemaining = Math.floor((timeRemaining / 1000) / 60) ;
+    var seconds = String(secondsRemaining).padStart(2, "0");
+    var min = String(minutesRemaining).padStart(2, "0");
+    elements.timerDisplay.textContent = `${min}:${seconds}`;
 
     if (timeRemaining <= 0) {
       clearInterval(timerId);
@@ -61,6 +74,28 @@ function startTimer() {
     }
   }, 1000);
 }
+
+
+
+//this function will pause the timer
+
+function pauseTimer(){
+if(timerId !==null){
+clearInterval(timerId);
+timerId = null;
+  }
+  
+}
+
+//this function will resume the timer
+
+
+function resumeTimer(){
+  if(timerId === null){
+    runTimer();
+  }
+}
+
 //this function will show the music section when clicked
 function showMusic() {
   elements.musicSection.style.display = "block";
@@ -89,8 +124,8 @@ function setupEventListeners() {
   elements.quickNotesBtn.addEventListener("click", unhideQuickNotesSection);
   elements.addNoteBtn.addEventListener("click", addQuickNote);
   elements.clearlocalStorageBtn.addEventListener("click", clearLocalStorage);
-  
-  
+  elements.pauseTimerBtn.addEventListener("click", pauseTimer);
+  elements.resumeTimerBtn.addEventListener("click", resumeTimer);
 }
 //this function will show the To Do List section when the button is clicked
 function unhideToDoSection() {

@@ -1,0 +1,11 @@
+Study Dashboard 2.0 in progress.
+
+
+bugs:
+
+Timer format needs to be switched to MM:SS instead of seconds
+Prevent empty notes
+fix local storage and clearing local storage
+fix music switching
+add a pause and reset button to timer
+improve task completion
