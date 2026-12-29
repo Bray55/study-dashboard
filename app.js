@@ -66,6 +66,7 @@ function runTimer(){
     var seconds = String(secondsRemaining).padStart(2, "0");
     var min = String(minutesRemaining).padStart(2, "0");
     elements.timerDisplay.textContent = `${min}:${seconds}`;
+    console.log("countdown tick");
 
     if (timeRemaining <= 0) {
       clearInterval(timerId);
@@ -123,7 +124,6 @@ function setupEventListeners() {
   elements.addTaskBtn.addEventListener("click", addToDoItem);
   elements.quickNotesBtn.addEventListener("click", unhideQuickNotesSection);
   elements.addNoteBtn.addEventListener("click", addQuickNote);
-  elements.clearlocalStorageBtn.addEventListener("click", clearLocalStorage);
   elements.pauseTimerBtn.addEventListener("click", pauseTimer);
   elements.resumeTimerBtn.addEventListener("click", resumeTimer);
 }
@@ -194,11 +194,16 @@ function unhideQuickNotesSection(){
 
 function addQuickNote(){
  const notesText = document.getElementById("notesInput").value.trim();
+ if(notesText === ""){
+  return;
+ }else {
   const listedNotes = document.createElement("li");
   const noteList = document.getElementById("noteList");
   noteList.appendChild(listedNotes);
   listedNotes.textContent = notesText;
   quickNotes.push(notesText);
+ }
+  
   
   
 
