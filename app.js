@@ -4,6 +4,7 @@ const ALARM_URL =
   //global timer variables
    const alarm = new Audio(ALARM_URL);
    var timeRemaining = null;
+   var endTime = timeRemaining + Date.now();
 
 //this will get the elements created in index.html and elements created later in this program
 
@@ -57,10 +58,15 @@ function startTimer() {
 //this function runs the timer
 
 function runTimer(){
-  elements.timerDisplay.textContent = timeRemaining / 1000;
+  var initSecs = Math.floor((timeRemaining / 1000) % 60);
+  var initMinutes = Math.floor((timeRemaining /1000) / 60);
+  var initSecsString = String(initSecs).padStart(2, "0");
+  var initMinutesString = String(initMinutes).padStart(2, "0");
+  endTime = timeRemaining + Date.now();
+  elements.timerDisplay.textContent = `${initMinutesString}:${initSecsString}`;
 
   timerId = setInterval(() => {
-    timeRemaining -= 1000;
+    timeRemaining = endTime - Date.now();
     var secondsRemaining = Math.floor(timeRemaining / 1000) % 60;
     var minutesRemaining = Math.floor((timeRemaining / 1000) / 60) ;
     var seconds = String(secondsRemaining).padStart(2, "0");
@@ -82,6 +88,7 @@ function runTimer(){
 
 function pauseTimer(){
 if(timerId !==null){
+  timeRemaining = endTime - Date.now();
 clearInterval(timerId);
 timerId = null;
   }
@@ -92,7 +99,7 @@ timerId = null;
 
 
 function resumeTimer(){
-  if(timerId === null){
+  if(timerId === null && timeRemaining > 0){
     runTimer();
   }
 }
@@ -106,12 +113,16 @@ function playLofi() {
   elements.lofiPlayer.src =
     "https://www.youtube.com/embed/JCKBaJDRMw4";
   elements.lofiPlayer.style.display = "block";
+  elements.whiteNoisePlayer.style.display = "none";
+  elements.whiteNoisePlayer.src = "about:blank";
 }
 //this function grabs white noise from Youtube
 function playWhiteNoise() {
   elements.whiteNoisePlayer.src =
     "https://www.youtube.com/embed/Og40mpl8VNc";
   elements.whiteNoisePlayer.style.display = "block";
+  elements.lofiPlayer.style.display = "none";
+  elements.lofiPlayer.src = "about:blank";
 }
 //this function adds event listeners to the elements created
 function setupEventListeners() {
@@ -144,8 +155,9 @@ function addToDoItem(){
    if(!listName) return;
    taskInput.value ="";
   toDoItems.push(listName);
-  storeToDoItems();
+  storeToDoItems(toDoItems);
   createToDoItems(listName);
+  
   
   
  
@@ -167,6 +179,39 @@ const checkbox = document.createElement("input");
   checkbox.type = "checkbox";
 
  
+  }
+
+
+  //this function will parse the To do items into strings and add them to local storage
+
+
+  function storeToDoItems(toDoItems){
+    const toDoStrings = JSON.stringify(toDoItems);
+    localStorage.setItem("to do Items",toDoStrings);
+    
+  }
+
+  //this function will load to do items
+
+  function loadToDoItems(toDoItems){
+    if(localStorage.getItem("to do Items") === null){
+      return;
+    }else{
+        const toDoStuff = localStorage.getItem("to do Items");
+        const toDoContents = JSON.parse(toDoStuff);
+        
+        for(var i = 0 ; i < toDoContents.length; i++){
+           var index = toDoContents[i];
+          toDoItems.push(index);
+          createToDoItems(index);
+        }
+        
+        
+
+    }
+        
+
+
   }
 
 
@@ -202,9 +247,42 @@ function addQuickNote(){
   noteList.appendChild(listedNotes);
   listedNotes.textContent = notesText;
   quickNotes.push(notesText);
+  storeNotes(quickNotes);
+  document.getElementById("notesInput").value = "";
+ }
+
+
+ //this function will  parse the notes into strings and store them into Localstorage
+
+
+ function storeNotes(quickNotes){
+  const noteStrings = JSON.stringify(quickNotes);
+  localStorage.setItem("notes", noteStrings);
+
+ }
+
+
  }
   
+  function loadNotes(quickNotes){
+    if(localStorage.getItem("notes") === null){
+      return;
+    }else{ 
+  const notes = localStorage.getItem("notes");
+  const parsedNotes = JSON.parse(notes);
+  const noteList = document.getElementById("noteList");
+  for(var i = 0; i < parsedNotes.length; i++){
+    const listedNotes = document.createElement("li");
+    noteList.appendChild(listedNotes);
+    listedNotes.textContent = parsedNotes[i];
+    var index = parsedNotes[i];
+    quickNotes.push(index);
+
   
+  }
+    }
+
+
   
 
 
@@ -234,4 +312,6 @@ function addQuickNote(){
 
 
 setupEventListeners();
+loadToDoItems(toDoItems);
+loadNotes(quickNotes);
 
